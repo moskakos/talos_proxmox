@@ -197,6 +197,17 @@ enabled, you do not need to list those extensions in
 extensions in the list alone does not enable those node settings. Neither
 option installs Longhorn; Longhorn integration remains untested.
 
+### TrueNAS CSI node configuration
+
+Set `talos_proxmox_enable_truenas_csi: true` to add the
+`UserVolumeConfig` directory required by the TrueNAS CSI node setup to every
+generated Talos node configuration. The role writes the separate patch to
+`~/.talos/clusters/<talos_proxmox_cluster_name>/truenas_csi_patch.yaml` and
+passes it to `talosctl gen config` alongside the common patch. This option only
+adds the Talos node configuration; it does not install or configure the
+Kubernetes CSI driver or TrueNAS. Keep protocol-specific extensions, such as
+`siderolabs/iscsi-tools` for iSCSI, in `talos_proxmox_talos_extensions`.
+
 The role submits the combined extension list to Image Factory's `/schematics`
 API. It combines the returned schematic ID with `talos_proxmox_talos_version`
 to generate both the boot ISO URL and the installer image:
@@ -533,6 +544,7 @@ settings only; the role does not install Longhorn.
 | `talos_proxmox_talos_api_cert_sans` | `[]` | Optional extra Talos API certificate DNS names or IP addresses on control-plane nodes; see the [HAProxy guide](docs/haproxy-talos-api.md) |
 | `talos_proxmox_talos_extensions` | `[]` | Additional official system extensions; QEMU guest agent is always included. See [extension configuration](#official-system-extensions) |
 | `talos_proxmox_enable_longhorn_support` | `false` | **Integration untested.** Automatically include `siderolabs/iscsi-tools`, `siderolabs/util-linux-tools` and kernel/sysctl prerequisites; does not install Longhorn |
+| `talos_proxmox_enable_truenas_csi` | `false` | Add the TrueNAS CSI `UserVolumeConfig` directory to generated Talos node configurations; does not deploy the CSI driver |
 | `talos_proxmox_talos_installation_disk_path` | `/dev/sda` | Disk device inside VM where Talos will be installed |
 | `talos_proxmox_talos_cpu_type` | `host` | CPU type to pass to Proxmox VM definition |
 | `talos_proxmox_cluster_name` | `kube.example.com` | Cluster name used in Talos configs |

@@ -69,6 +69,13 @@
     fail_msg: "Set talos_proxmox_talos_extensions to a list of official extension names, or [] for no additional extensions."
     quiet: true
 
+- name: Validate TrueNAS CSI option
+  ansible.builtin.assert:
+    that:
+      - talos_proxmox_enable_truenas_csi is boolean
+    fail_msg: "Set talos_proxmox_enable_truenas_csi to true or false."
+    quiet: true
+
 - name: Validate Talos extension names
   ansible.builtin.assert:
     that:
@@ -114,6 +121,13 @@
     dest: "{{ talos_proxmox_talos_config_dir }}/talos_config_patch.yaml"
     mode: "0600"
 
+- name: Create TrueNAS CSI Talos config patch file
+  ansible.builtin.template:
+    src: truenas_csi_patch.yaml.j2
+    dest: "{{ talos_proxmox_talos_config_dir }}/truenas_csi_patch.yaml"
+    mode: "0600"
+  when: talos_proxmox_enable_truenas_csi
+
 - name: Create talos node patch file
   ansible.builtin.template:
     src: talos_node_patch.yaml.j2
@@ -146,6 +160,9 @@
       --with-secrets {{ (talos_proxmox_talos_config_dir ~ '/talos_secrets.yaml') | quote }}
       --output {{ talos_proxmox_talos_config_dir | quote }}
       --config-patch {{ ('@' ~ talos_proxmox_talos_config_dir ~ '/talos_config_patch.yaml') | quote }}
+      {% if talos_proxmox_enable_truenas_csi %}
+      --config-patch {{ ('@' ~ talos_proxmox_talos_config_dir ~ '/truenas_csi_patch.yaml') | quote }}
+      {% endif %}
       --force
   changed_when: true
 
